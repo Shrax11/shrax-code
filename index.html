@@ -1,0 +1,1310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b16">
+<title>SHRAX CODE STUDIO PRO</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#080b16;--panel:#101626;--panel2:#151f32;
+ --line:#26344e;--cyan:#00eaff;--blue:#3987ff;
+ --purple:#b44cff;--green:#00ff9d;--pink:#ff3ec9;
+ --yellow:#ffe66d;--text:#eaf2ff;--muted:#8495b3;
+ --sidebar:260px;--bottom:190px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* DEVICE DETECTION */
+#mobileBlock{
+ display:none;position:fixed;inset:0;z-index:99999;
+ align-items:center;justify-content:center;text-align:center;padding:25px;
+ background:radial-gradient(circle at 50% 35%,#172b50,transparent 48%),#070a13
+}
+.mobile-card{
+ max-width:440px;padding:38px 25px;border:1px solid #00eaff66;
+ border-radius:20px;background:#101a2b;box-shadow:0 0 50px #00eaff22
+}
+.mobile-card h1{font-size:25px;color:var(--cyan)}
+.mobile-card p{color:#9eb0ce;line-height:1.7;font-size:13px}
+
+/* START SCREEN */
+#startScreen{
+ position:fixed;inset:0;z-index:100;display:flex;
+ justify-content:center;align-items:center;padding:25px;
+ background:radial-gradient(circle at 20% 20%,#15335a55,transparent 35%),
+ radial-gradient(circle at 80% 80%,#54208044,transparent 35%),#080b16
+}
+.start-card{
+ width:min(600px,100%);text-align:center;padding:45px 30px;
+ border:1px solid #00eaff55;background:#101827ef;border-radius:22px;
+ box-shadow:0 0 70px #00eaff13
+}
+.logo{font-size:clamp(25px,5vw,42px);font-weight:900;letter-spacing:2px}
+.logo span{color:var(--cyan);text-shadow:0 0 20px #00eaff88}
+.logo-sub{color:var(--purple);font-size:11px;letter-spacing:5px;margin-top:9px}
+.start-card h2{margin-top:35px;font-size:20px}
+.start-card p{color:var(--muted);font-size:13px;line-height:1.7}
+.primary-btn{
+ border:0;color:#06101a;background:linear-gradient(100deg,var(--cyan),#70aaff);
+ font-weight:800;padding:12px 19px;border-radius:8px;
+ box-shadow:0 0 22px #00eaff33
+}
+.primary-btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.start-btn{margin-top:22px;min-width:220px}
+.small-note{font-size:11px!important;margin-top:22px}
+
+/* MAIN INTERFACE */
+#app{display:none;height:100vh;flex-direction:column}
+.topbar{
+ height:48px;flex-shrink:0;background:#0b1120;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;padding:0 12px;gap:10px
+}
+.brand{font-size:13px;font-weight:900;white-space:nowrap}
+.brand span{color:var(--cyan)}
+.top-actions{display:flex;gap:3px;align-items:center;overflow:auto}
+.top-actions button,.icon-btn{
+ background:transparent;color:#a9bad5;border:1px solid transparent;
+ padding:7px 8px;border-radius:6px;font-size:10px;white-space:nowrap
+}
+.top-actions button:hover,.icon-btn:hover{
+ color:var(--cyan);border-color:#00eaff44;background:#00eaff0c
+}
+.top-spacer{flex:1}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+#projectName{font-size:11px;color:#a7b9d5;white-space:nowrap}
+
+.workspace{display:flex;flex:1;min-height:0;position:relative}
+.activity{
+ width:48px;flex-shrink:0;background:#0a1020;border-right:1px solid var(--line);
+ display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:8px
+}
+.activity button{
+ width:40px;height:40px;background:none;border:0;color:#788ba9;
+ border-left:2px solid transparent;display:grid;place-items:center
+}
+.activity button:hover,.activity button.active{
+ color:var(--cyan);border-left-color:var(--cyan);background:#00eaff0b
+}
+.activity svg{width:21px;height:21px}
+.activity-bottom{margin-top:auto}
+
+.sidebar{
+ width:var(--sidebar);flex-shrink:0;background:var(--panel);
+ border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0
+}
+.side-heading{
+ height:42px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 13px;color:#a8bad5;font-size:10px;font-weight:800;letter-spacing:1.5px
+}
+.side-tools{display:flex;gap:7px}
+.side-tools button{border:0;background:none;color:#8da2c2}
+.side-tools button:hover{color:var(--cyan)}
+.tree{overflow:auto;flex:1;padding:5px 0 20px;font-family:"JetBrains Mono",monospace;font-size:12px}
+.tree-row{
+ height:29px;display:flex;align-items:center;gap:7px;padding-right:8px;
+ cursor:pointer;white-space:nowrap;color:#b6c6df;border-left:2px solid transparent
+}
+.tree-row:hover{background:#ffffff09}
+.tree-row.selected{background:#00eaff13;color:white;border-left-color:var(--cyan)}
+.tree-arrow{width:12px;color:#7388a8;text-align:center}
+.tree-icon{width:19px;height:19px;flex-shrink:0;display:grid;place-items:center}
+.tree-icon svg{width:18px;height:18px}
+.tree-name{overflow:hidden;text-overflow:ellipsis}
+.tree-empty{padding:20px;color:#7285a5;line-height:1.7;text-align:center;font-size:11px}
+
+/* EDITOR */
+.main{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
+.tabbar{
+ height:38px;flex-shrink:0;display:flex;overflow-x:auto;
+ background:#0c1322;border-bottom:1px solid var(--line)
+}
+.tab{
+ height:38px;min-width:115px;max-width:190px;padding:0 11px;
+ display:flex;align-items:center;gap:7px;border-right:1px solid var(--line);
+ color:#8ea1c1;font-size:11px;cursor:pointer
+}
+.tab.active{color:white;background:var(--panel);border-top:2px solid var(--cyan)}
+.tab-close{margin-left:auto;color:#7f92b1}
+.tab-close:hover{color:var(--pink)}
+.dirty{color:var(--yellow)}
+.editor-area{position:relative;flex:1;min-height:0;background:#101626}
+#editor{position:absolute;inset:0}
+.editor-empty{
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ flex-direction:column;color:#7185a6;text-align:center;pointer-events:none
+}
+.editor-empty strong{font-size:23px;color:#d5e4ff;letter-spacing:2px}
+.editor-empty span{font-size:12px;margin-top:10px}
+.editor-empty .tips{margin-top:25px;line-height:2;font-size:11px}
+
+/* BOTTOM TERMINAL */
+.bottom-panel{
+ height:var(--bottom);min-height:100px;max-height:60%;flex-shrink:0;
+ border-top:1px solid var(--line);background:#090f1b;display:flex;flex-direction:column;
+ position:relative
+}
+.resize-handle{height:5px;position:absolute;top:-3px;left:0;right:0;cursor:ns-resize;z-index:4}
+.bottom-head{
+ height:34px;flex-shrink:0;display:flex;align-items:center;gap:18px;
+ padding:0 12px;border-bottom:1px solid #26344e88
+}
+.bottom-head button{
+ background:none;border:0;color:#8295b4;font-size:10px;letter-spacing:1px;white-space:nowrap
+}
+.bottom-head button.active{color:var(--cyan);border-bottom:2px solid var(--cyan);height:34px}
+.bottom-content{
+ flex:1;overflow:auto;padding:9px 13px;
+ font-family:"JetBrains Mono",monospace;font-size:11px;color:#a9bdd9;line-height:1.7
+}
+.terminal-output{white-space:pre-wrap;overflow-wrap:anywhere}
+.terminal-row{display:flex;align-items:center;gap:8px;margin-top:5px}
+.terminal-prompt{color:var(--green);white-space:nowrap;font-weight:700}
+.terminal-input{
+ flex:1;min-width:0;background:transparent;border:0;outline:0;
+ color:#eaf2ff;font-family:"JetBrains Mono",monospace;font-size:11px
+}
+.terminal-input::placeholder{color:#536783}
+
+/* PREVIEW */
+.preview-area{display:none;flex:1;min-height:0;flex-direction:column}
+.preview-toolbar{
+ height:35px;background:#111b2d;display:flex;align-items:center;gap:8px;
+ padding:0 10px;border-bottom:1px solid var(--line)
+}
+.preview-toolbar input{
+ flex:1;min-width:0;background:#080f1d;color:white;
+ border:1px solid #334763;border-radius:5px;padding:6px 9px;font-size:11px
+}
+#previewFrame{width:100%;flex:1;min-height:0;border:0;background:white}
+
+/* STATUS BAR */
+.statusbar{
+ height:23px;flex-shrink:0;display:flex;align-items:center;gap:15px;
+ padding:0 10px;background:#087a9a;color:white;font-size:10px
+}
+.statusbar span:last-child{margin-left:auto}
+
+/* MODALS */
+#overlay{
+ display:none;position:fixed;inset:0;background:#0009;z-index:500;
+ align-items:center;justify-content:center;padding:20px
+}
+.modal{
+ width:min(550px,100%);max-height:85vh;overflow:auto;
+ background:#111b2d;border:1px solid #00eaff66;border-radius:13px;
+ padding:20px;box-shadow:0 0 60px #00eaff18
+}
+.modal h3{margin:0 0 12px;color:var(--cyan);font-size:16px}
+.modal p{color:#a0b3d1;font-size:12px;line-height:1.7}
+.modal input{
+ width:100%;padding:11px;background:#080f1d;color:white;
+ border:1px solid #334763;border-radius:7px;outline:none;margin:7px 0
+}
+.modal input:focus{border-color:var(--cyan)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.secondary-btn{
+ border:1px solid #3a4b68;background:#18243a;color:#c5d5ed;
+ border-radius:7px;padding:10px 15px;font-size:11px
+}
+.modal-list{display:flex;flex-direction:column;gap:6px}
+.modal-list button{
+ text-align:left;padding:11px;background:#17233a;border:1px solid #2c3c58;
+ border-radius:7px;color:#dce9ff;font-size:12px
+}
+.modal-list button:hover{border-color:var(--cyan);color:var(--cyan)}
+.shortcut-row{
+ display:flex;justify-content:space-between;padding:8px 2px;
+ border-bottom:1px solid #ffffff12;color:#c1d0e8;font-size:11px
+}
+kbd{background:#25334b;color:var(--cyan);padding:3px 6px;border-radius:4px;font-family:monospace}
+.toast{
+ position:fixed;bottom:42px;right:20px;z-index:1000;
+ background:#14243a;border:1px solid #00eaff66;color:#e5f7ff;
+ padding:12px 16px;border-radius:8px;box-shadow:0 0 25px #00eaff22;
+ font-size:12px;display:none
+}
+.context-menu{
+ display:none;position:fixed;z-index:600;background:#142039;
+ border:1px solid #354a6b;border-radius:7px;padding:5px;
+ min-width:150px;box-shadow:0 10px 30px #0008
+}
+.context-menu button{
+ display:block;width:100%;text-align:left;background:none;border:0;
+ color:#c8d8f0;padding:9px;font-size:11px;border-radius:4px
+}
+.context-menu button:hover{background:#00eaff16;color:var(--cyan)}
+@media(max-width:750px){
+ .topbar{gap:5px;padding:0 6px}.brand{font-size:10px}
+ .top-actions button{font-size:9px;padding:6px}
+ .sidebar{width:210px}.activity{width:38px}#projectName{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<div id="mobileBlock">
+ <div class="mobile-card">
+  <div style="font-size:55px">💻</div>
+  <h1>DESKTOP EXPERIENCE REQUIRED</h1>
+  <p>SHRAX CODE STUDIO PRO is designed for laptop and desktop computers. Open this website on a computer to access the coding workspace.</p>
+ </div>
+</div>
+
+<div id="startScreen">
+ <div class="start-card">
+  <div class="logo">SHRAX <span>CODE</span></div>
+  <div class="logo-sub">STUDIO PRO</div>
+  <h2>YOUR DEVELOPMENT WORKSPACE</h2>
+  <p>Open an existing project folder and start building websites and applications.</p>
+  <button class="primary-btn start-btn" id="chooseFolderBtn">📁 CHOOSE A FOLDER TO EDIT</button>
+  <p class="small-note">Your project stays on your computer. You choose which folder this website can access.</p>
+ </div>
+</div>
+
+<div id="app">
+ <header class="topbar">
+  <div class="brand">SHRAX <span>CODE</span></div>
+  <div class="top-actions">
+   <button id="openFolderBtn">📁 Open</button>
+   <button id="newFileBtn">＋ File</button>
+   <button id="newFolderBtn">＋ Folder</button>
+   <button id="searchBtn">⌕ Find</button>
+   <button id="replaceBtn">⇄ Replace</button>
+   <button id="zipBtn">ZIP</button>
+   <button id="previewBtn">▶ Preview</button>
+   <button id="terminalBtn">⌘ Terminal</button>
+   <button id="shortcutsBtn">⌨ Shortcuts</button>
+   <button id="githubBtn">GitHub</button>
+  </div>
+  <div class="top-spacer"></div>
+  <div class="status-dot"></div>
+  <span id="projectName">NO PROJECT</span>
+ </header>
+
+ <div class="workspace">
+  <aside class="activity">
+   <button class="active" id="explorerActivity" title="Explorer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M12 8h5M12 12h5"/></svg>
+   </button>
+   <button id="searchActivity" title="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+   </button>
+   <button id="assetsActivity" title="Assets">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+   </button>
+   <button id="debugActivity" title="Debug">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 5 19 12 8 19z"/></svg>
+   </button>
+   <button class="activity-bottom" id="settingsActivity" title="Shortcuts">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 1.4 1.1-1.4 2.4-1.7-.5a8 8 0 0 1-2 1.2l-.3 1.8h-2.8l-.4-1.8a8 8 0 0 1-2-1.2l-1.7.5-1.4-2.4L8.5 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.5a8 8 0 0 1 2-1.2l.4-1.8h2.8l.3 1.8a8 8 0 0 1 2 1.2l1.7-.5 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2z"/></svg>
+   </button>
+  </aside>
+
+  <aside class="sidebar" id="sidebar">
+   <div class="side-heading">
+    <span id="sideTitle">EXPLORER</span>
+    <div class="side-tools">
+     <button id="treeNewFile" title="New file">＋</button>
+     <button id="treeNewFolder" title="New folder">▣</button>
+     <button id="refreshTree" title="Refresh">↻</button>
+    </div>
+   </div>
+   <div class="tree" id="fileTree">
+    <div class="tree-empty">Choose a project folder to see your files.</div>
+   </div>
+  </aside>
+
+  <main class="main">
+   <div class="tabbar" id="tabbar"></div>
+
+   <div class="editor-area" id="editorArea">
+    <div id="editor"></div>
+    <div class="editor-empty" id="editorEmpty">
+     <strong>SHRAX CODE STUDIO</strong>
+     <span>Choose a file from Explorer to begin.</span>
+     <div class="tips">
+      <kbd>Ctrl + P</kbd> Quick open file<br>
+      <kbd>Ctrl + Shift + P</kbd> Command palette<br>
+      <kbd>Ctrl + S</kbd> Save file<br>
+      <kbd>Ctrl + `</kbd> Open terminal
+     </div>
+    </div>
+   </div>
+
+   <div class="preview-area" id="previewArea">
+    <div class="preview-toolbar">
+     <span style="color:var(--green);font-size:11px">LIVE PREVIEW</span>
+     <input id="previewAddress" value="Project / index.html" readonly>
+     <button class="icon-btn" id="reloadPreview">↻ Reload</button>
+     <button class="icon-btn" id="closePreview">✕ Close</button>
+    </div>
+    <iframe id="previewFrame" title="Website preview" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+   </div>
+
+   <section class="bottom-panel" id="bottomPanel">
+    <div class="resize-handle" id="resizeHandle"></div>
+    <div class="bottom-head">
+     <button class="active" data-panel="terminal">TERMINAL</button>
+     <button data-panel="debug">DEBUG CONSOLE</button>
+     <button data-panel="problems">PROBLEMS</button>
+     <button id="hideBottom" style="margin-left:auto">⌄</button>
+    </div>
+    <div class="bottom-content" id="bottomContent">
+     <div id="terminalOutput" class="terminal-output">
+      <div style="color:var(--cyan)">SHRAX CODE STUDIO PRO initialized.</div>
+      <div>Type <span style="color:var(--green)">help</span> to see commands.</div>
+     </div>
+     <div class="terminal-row">
+      <span class="terminal-prompt">shrax@studio:~$</span>
+      <input class="terminal-input" id="terminalInput" autocomplete="off" spellcheck="false" placeholder="Enter a command...">
+     </div>
+    </div>
+   </section>
+  </main>
+ </div>
+
+ <footer class="statusbar">
+  <span id="statusProject">No folder</span>
+  <span id="statusLanguage">Plain Text</span>
+  <span id="statusPosition">Ln 1, Col 1</span>
+  <span>UTF-8</span>
+  <span>SHRAX PRO</span>
+ </footer>
+</div>
+
+<div id="overlay"><div class="modal" id="modalContent"></div></div>
+<div class="toast" id="toast"></div>
+<div class="context-menu" id="contextMenu"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+"use strict";
+
+/* AUTOMATIC DEVICE DETECTION */
+const mobile =
+ navigator.userAgentData?.mobile === true ||
+ /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(navigator.userAgent);
+
+if(mobile){
+ document.getElementById("mobileBlock").style.display="flex";
+}else{
+ document.getElementById("startScreen").style.display="flex";
+}
+
+const $=id=>document.getElementById(id);
+let rootHandle=null;
+let files=new Map();
+let folders=new Map();
+let openTabs=[];
+let activePath=null;
+let editor=null;
+let terminalHistory=[];
+let historyIndex=0;
+let previewURLs=[];
+
+function toast(message){
+ const t=$("toast");
+ t.textContent=message;t.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>t.style.display="none",2600);
+}
+function normalPath(path){
+ const out=[];
+ for(const p of path.replace(/\\/g,"/").split("/")){
+  if(!p||p===".")continue;
+  if(p==="..")out.pop();else out.push(p);
+ }
+ return out.join("/");
+}
+function parentPath(path){return path.split("/").slice(0,-1).join("/")}
+function baseName(path){return path.split("/").pop()}
+function extension(path){
+ const n=baseName(path);
+ return n.includes(".")?n.split(".").pop().toLowerCase():"";
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function languageFor(path){
+ const map={
+  html:"html",htm:"html",css:"css",scss:"scss",less:"less",
+  js:"javascript",jsx:"javascript",mjs:"javascript",
+  ts:"typescript",tsx:"typescript",json:"json",
+  py:"python",md:"markdown",xml:"xml",sql:"sql",
+  yml:"yaml",yaml:"yaml",php:"php"
+ };
+ return map[extension(path)]||"plaintext";
+}
+
+/* REAL SVG FILE ICONS */
+const icons={
+ html:`<svg viewBox="0 0 24 24"><path fill="#e97835" d="M3 2h18l-1.7 18L12 22l-7.3-2z"/><path fill="#fff" d="M7 6h10l-.3 2H9.3l.2 2h7l-.7 7-3.8 1.2-3.8-1.2-.3-3h2l.2 1.5 1.9.5 1.9-.5.3-3H7.7z"/></svg>`,
+ css:`<svg viewBox="0 0 24 24"><path fill="#258bdc" d="M3 2h18l-1.7 18L12 22l-7.3-2z"/><path fill="#fff" d="M7 6h10l-.3 2H9l-.2 2h7.5l-.7 7-3.6 1.2-3.7-1.2-.2-3h2l.2 1.5 1.8.5 1.9-.5.2-3H7.2z"/></svg>`,
+ js:`<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#e8c547"/><path fill="#222" d="M13 16.5c.5.8 1.1 1.2 2 1.2.8 0 1.3-.4 1.3-.9 0-.6-.5-.8-1.4-1.2l-.5-.2c-1.5-.6-2.5-1.4-2.5-3 0-1.5 1.1-2.6 2.9-2.6 1.3 0 2.3.5 2.9 1.7l-1.6 1c-.3-.6-.7-.9-1.3-.9-.5 0-.9.3-.9.8 0 .5.3.7 1.2 1.1l.5.2c1.8.8 2.8 1.5 2.8 3.1 0 1.8-1.4 2.8-3.4 2.8-1.9 0-3.1-.9-3.7-2.1zM6 16.3c.3.5.5.9 1.1.9.5 0 .8-.2.8-1.1v-6.2h2v6.2c0 2-1.2 2.9-2.8 2.9-1.5 0-2.5-.8-3-1.8z"/></svg>`,
+ json:`<svg viewBox="0 0 24 24" fill="none" stroke="#e9ad57" stroke-width="2"><path d="M9 4H7a2 2 0 0 0-2 2v2a2 2 0 0 1-2 2 2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h2M15 4h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0-2 2v2a2 2 0 0 1-2 2h-2"/></svg>`,
+ py:`<svg viewBox="0 0 24 24"><path fill="#387db5" d="M12 2C7 2 7 4 7 7v2h6v1H5C2 10 2 14 2 16s1 4 4 4h3v-3c0-2 1-3 3-3h5c2 0 3-1 3-3V7c0-3-3-5-8-5z"/><path fill="#ffd45b" d="M12 22c5 0 5-2 5-5v-2h-6v-1h8c3 0 3-4 3-6s-1-4-4-4h-3v3c0 2-1 3-3 3H7c-2 0-3 1-3 3v4c0 3 3 5 8 5z"/><circle cx="9" cy="6" r="1" fill="white"/><circle cx="15" cy="18" r="1" fill="#333"/></svg>`,
+ folder:`<svg viewBox="0 0 24 24"><path fill="#e8b94d" d="M2 5a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path fill="#ffdc7a" d="M2 9h20l-2 10H4z"/></svg>`,
+ image:`<svg viewBox="0 0 24 24" fill="none" stroke="#00dca1" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
+ svg:`<svg viewBox="0 0 24 24" fill="none" stroke="#f58ac9" stroke-width="1.8"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>`,
+ md:`<svg viewBox="0 0 24 24" fill="none" stroke="#8ca8d5" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 15V9l3 3 3-3v6M17 9v6m-2-2 2 2 2-2"/></svg>`,
+ ts:`<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#3178c6"/><path fill="white" d="M4 11h9v2h-3v7H8v-7H4zm10 5c.5 1 1.1 1.4 2 1.4.8 0 1.2-.3 1.2-.8 0-.6-.5-.8-1.4-1.2l-.5-.2c-1.4-.6-2.3-1.3-2.3-2.8 0-1.4 1.1-2.5 2.8-2.5 1.3 0 2.2.5 2.8 1.6l-1.5 1c-.3-.6-.7-.8-1.2-.8-.5 0-.8.3-.8.7 0 .5.3.7 1.2 1.1l.5.2c1.7.7 2.6 1.4 2.6 2.9 0 1.7-1.3 2.7-3.2 2.7-1.8 0-3-.9-3.5-2z"/></svg>`,
+ other:`<svg viewBox="0 0 24 24" fill="none" stroke="#9bafd0" stroke-width="1.7"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v6h5M9 13h7M9 17h7"/></svg>`
+};
+function iconFor(path,isFolder=false){
+ if(isFolder)return icons.folder;
+ const ext=extension(path);
+ if(["html","htm"].includes(ext))return icons.html;
+ if(["css","scss","less"].includes(ext))return icons.css;
+ if(["js","jsx","mjs"].includes(ext))return icons.js;
+ if(["ts","tsx"].includes(ext))return icons.ts;
+ if(ext==="json")return icons.json;
+ if(ext==="py")return icons.py;
+ if(ext==="md")return icons.md;
+ if(["png","jpg","jpeg","gif","webp","ico","mp4","webm","mp3"].includes(ext))return icons.image;
+ if(ext==="svg")return icons.svg;
+ return icons.other;
+}
+
+/* FOLDER PICKER */
+async function chooseFolder(){
+ if(!window.showDirectoryPicker){
+  showModal("Browser not supported",`
+   <p>Folder editing requires a recent version of Chrome or Edge on a computer.</p>
+   <div class="modal-actions"><button class="primary-btn" onclick="closeModal()">OK</button></div>`);
+  return;
+ }
+ try{
+  const handle=await window.showDirectoryPicker({mode:"readwrite"});
+  const permission=await handle.requestPermission({mode:"readwrite"});
+  if(permission!=="granted"){toast("Folder permission was not granted.");return;}
+  rootHandle=handle;files.clear();folders.clear();openTabs=[];activePath=null;
+  await scanDirectory(handle,"");
+  $("startScreen").style.display="none";$("app").style.display="flex";
+  $("projectName").textContent=handle.name;
+  $("statusProject").textContent=handle.name;
+  editor?.setValue("");$("editorEmpty").style.display="flex";
+  renderTree();renderTabs();
+  terminalMessage("Project opened: "+handle.name,"success");
+  terminalMessage("Type help to see available commands.","info");
+  toast("Project folder opened.");
+ }catch(err){if(err.name!=="AbortError")toast("Could not open folder: "+err.message);}
+}
+async function scanDirectory(dir,path){
+ for await(const [name,handle] of dir.entries()){
+  const full=normalPath(path?path+"/"+name:name);
+  if(handle.kind==="directory"){
+   folders.set(full,{path:full,handle});
+   await scanDirectory(handle,full);
+  }else files.set(full,{path:full,name,handle,content:null,dirty:false});
+ }
+}
+async function ensurePermission(){
+ if(!rootHandle)return false;
+ let p=await rootHandle.queryPermission({mode:"readwrite"});
+ if(p!=="granted")p=await rootHandle.requestPermission({mode:"readwrite"});
+ return p==="granted";
+}
+
+/* EXPLORER */
+function renderTree(){
+ const tree=$("fileTree");tree.innerHTML="";
+ if(!rootHandle){tree.innerHTML='<div class="tree-empty">No project opened.</div>';return;}
+ const root=document.createElement("div");
+ root.className="tree-row";
+ root.innerHTML=`<span class="tree-icon">${icons.folder}</span><span>${escapeHTML(rootHandle.name)}</span>`;
+ tree.appendChild(root);
+ const all=[...folders.keys(),...files.keys()].sort((a,b)=>{
+  const af=folders.has(a),bf=folders.has(b);
+  return af!==bf?(af?-1:1):a.localeCompare(b,undefined,{numeric:true});
+ });
+ const expanded=new Set([""]);
+ for(const path of all){
+  if(!expanded.has(parentPath(path)))continue;
+  const folder=folders.has(path);
+  const row=document.createElement("div");
+  row.className="tree-row"+(path===activePath?" selected":"");
+  row.style.paddingLeft=(10+(path.split("/").length-1)*14)+"px";
+  const hasChildren=folder&&[...folders.keys(),...files.keys()].some(p=>parentPath(p)===path);
+  row.innerHTML=`
+   <span class="tree-arrow">${folder&&hasChildren?"▾":""}</span>
+   <span class="tree-icon">${iconFor(path,folder)}</span>
+   <span class="tree-name">${escapeHTML(baseName(path))}</span>
+   ${files.get(path)?.dirty?'<span class="dirty">●</span>':""}`;
+  row.onclick=()=>folder?(expanded.has(path)?expanded.delete(path):expanded.add(path),renderTree()):openFile(path);
+  row.oncontextmenu=e=>showContext(e,path,folder);
+  tree.appendChild(row);
+ }
+}
+
+/* FILE EDITING */
+async function openFile(path){
+ const item=files.get(path);if(!item)return;
+ try{
+  if(item.content===null)item.content=await (await item.handle.getFile()).text();
+  activePath=path;if(!openTabs.includes(path))openTabs.push(path);
+  if(editor){
+   editor.setValue(item.content);
+   monaco.editor.setModelLanguage(editor.getModel(),languageFor(path));
+  }
+  $("editorEmpty").style.display="none";
+  $("editorArea").style.display="block";$("previewArea").style.display="none";
+  $("statusLanguage").textContent=languageFor(path).toUpperCase();
+  renderTabs();renderTree();
+ }catch(err){toast("Could not read file: "+err.message);}
+}
+function renderTabs(){
+ const bar=$("tabbar");bar.innerHTML="";
+ for(const path of openTabs){
+  const item=files.get(path);if(!item)continue;
+  const tab=document.createElement("div");
+  tab.className="tab"+(path===activePath?" active":"");
+  tab.innerHTML=`
+   <span class="tree-icon">${iconFor(path)}</span>
+   <span style="overflow:hidden;text-overflow:ellipsis">${escapeHTML(baseName(path))}</span>
+   ${item.dirty?'<span class="dirty">●</span>':""}
+   <span class="tab-close">×</span>`;
+  tab.onclick=e=>e.target.classList.contains("tab-close")?closeTab(path):openFile(path);
+  bar.appendChild(tab);
+ }
+}
+function closeTab(path){
+ if(files.get(path)?.dirty&&!confirm("This file has unsaved changes. Close anyway?"))return;
+ openTabs=openTabs.filter(p=>p!==path);
+ if(activePath===path){
+  activePath=openTabs.at(-1)||null;
+  if(activePath)openFile(activePath);
+  else{editor?.setValue("");$("editorEmpty").style.display="flex";}
+ }
+ renderTabs();
+}
+async function saveFile(){
+ if(!activePath||!editor)return;
+ const item=files.get(activePath);if(!item)return;
+ if(!await ensurePermission())return toast("File permission was not granted.");
+ try{
+  const content=editor.getValue();
+  const writable=await item.handle.createWritable();
+  await writable.write(content);await writable.close();
+  item.content=content;item.dirty=false;
+  renderTabs();renderTree();toast("Saved "+baseName(activePath));
+  terminalMessage("Saved "+activePath,"success");
+ }catch(err){toast("Save failed: "+err.message);}
+}
+
+/* CREATE FILE AND FOLDER */
+async function createFile(){
+ if(!rootHandle)return toast("Open a folder first.");
+ showModal("Create new file",`
+  <p>Examples: index.html, style.css, js/app.js</p>
+  <input id="newItemName" placeholder="example.html">
+  <div class="modal-actions">
+   <button class="secondary-btn" onclick="closeModal()">Cancel</button>
+   <button class="primary-btn" id="confirmNewFile">Create file</button>
+  </div>`);
+ $("confirmNewFile").onclick=async()=>{
+  const path=normalPath($("newItemName").value);if(!path)return;
+  if(files.has(path)||folders.has(path))return toast("That path already exists.");
+  try{
+   if(!await ensurePermission())return;
+   const parts=path.split("/"),name=parts.pop();let dir=rootHandle,current="";
+   for(const part of parts){
+    current=current?current+"/"+part:part;
+    dir=await dir.getDirectoryHandle(part,{create:true});
+    folders.set(current,{path:current,handle:dir});
+   }
+   const handle=await dir.getFileHandle(name,{create:true});
+   files.set(path,{path,name,handle,content:"",dirty:false});
+   closeModal();renderTree();await openFile(path);toast("File created.");
+  }catch(err){toast("Could not create file: "+err.message);}
+ };
+}
+async function createFolder(){
+ if(!rootHandle)return toast("Open a folder first.");
+ showModal("Create folder",`
+  <p>You can create nested folders, for example assets/images.</p>
+  <input id="newItemName" placeholder="folder-name">
+  <div class="modal-actions">
+   <button class="secondary-btn" onclick="closeModal()">Cancel</button>
+   <button class="primary-btn" id="confirmNewFolder">Create folder</button>
+  </div>`);
+ $("confirmNewFolder").onclick=async()=>{
+  const path=normalPath($("newItemName").value);if(!path)return;
+  if(files.has(path)||folders.has(path))return toast("That path already exists.");
+  try{
+   if(!await ensurePermission())return;
+   let dir=rootHandle,current="";
+   for(const part of path.split("/")){
+    current=current?current+"/"+part:part;
+    dir=await dir.getDirectoryHandle(part,{create:true});
+    folders.set(current,{path:current,handle:dir});
+   }
+   closeModal();renderTree();toast("Folder created.");
+  }catch(err){toast("Could not create folder: "+err.message);}
+ };
+}
+
+/* CONTEXT MENU */
+function showContext(e,path,folder){
+ e.preventDefault();const menu=$("contextMenu");
+ menu.innerHTML=`
+  <button data-action="newfile">＋ New file</button>
+  <button data-action="newfolder">▣ New folder</button>
+  ${!folder?'<button data-action="open">Open file</button>':""}
+  <button data-action="copy">Copy path</button>`;
+ menu.style.left=e.clientX+"px";menu.style.top=e.clientY+"px";menu.style.display="block";
+ menu.onclick=async ev=>{
+  menu.style.display="none";
+  if(ev.target.dataset.action==="newfile")createFile();
+  if(ev.target.dataset.action==="newfolder")createFolder();
+  if(ev.target.dataset.action==="open")openFile(path);
+  if(ev.target.dataset.action==="copy"){
+   try{await navigator.clipboard.writeText(path);toast("Path copied.");}
+   catch{toast("Clipboard permission unavailable.");}
+  }
+ };
+}
+document.addEventListener("click",e=>{if(!e.target.closest("#contextMenu"))$("contextMenu").style.display="none";});
+
+/* MONACO EDITOR */
+function initializeEditor(){
+ if(typeof require==="undefined"){toast("Editor library did not load. Check your internet connection.");return;}
+ require.config({paths:{vs:"https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs"}});
+ require(["vs/editor/editor.main"],function(){
+  monaco.editor.defineTheme("shraxNeon",{
+   base:"vs-dark",inherit:true,
+   rules:[
+    {token:"tag",foreground:"00EAFF"},
+    {token:"attribute.name",foreground:"B44CFF"},
+    {token:"attribute.value",foreground:"00FF9D"},
+    {token:"string",foreground:"FFE66D"},
+    {token:"comment",foreground:"7185A6",fontStyle:"italic"}
+   ],
+   colors:{
+    "editor.background":"#101626",
+    "editorLineNumber.foreground":"#536783",
+    "editorLineNumber.activeForeground":"#00EAFF",
+    "editorCursor.foreground":"#00EAFF",
+    "editor.selectionBackground":"#00EAFF33",
+    "editor.lineHighlightBackground":"#ffffff08",
+    "editorIndentGuide.background1":"#26344e",
+    "editorIndentGuide.activeBackground1":"#00eaff66"
+   }
+  });
+
+  editor=monaco.editor.create($("editor"),{
+   value:"",language:"plaintext",theme:"shraxNeon",
+   automaticLayout:true,fontFamily:"JetBrains Mono",fontSize:13,
+   minimap:{enabled:true},tabSize:2,insertSpaces:true,wordWrap:"on",
+   scrollBeyondLastLine:false,smoothScrolling:true,
+   cursorSmoothCaretAnimation:"on",
+   bracketPairColorization:{enabled:true},
+   guides:{bracketPairs:true,indentation:true},
+   quickSuggestions:true,suggestOnTriggerCharacters:true,
+   formatOnPaste:true,formatOnType:true
+  });
+
+  editor.onDidChangeModelContent(()=>{
+   if(!activePath)return;
+   const item=files.get(activePath);
+   if(item){item.dirty=true;renderTabs();renderTree();}
+  });
+  editor.onDidChangeCursorPosition(e=>{
+   $("statusPosition").textContent=`Ln ${e.position.lineNumber}, Col ${e.position.column}`;
+  });
+
+  registerSmartCoding();
+ });
+}
+
+/* CODING SHORTCUTS AND SNIPPETS */
+function registerSmartCoding(){
+ const snippets={
+  html:[
+   {label:"html:5",detail:"Complete HTML5 page",insertText:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>\${1:My Website}</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  \${2:<!-- Your content here -->}
+  <script src="script.js"><\\/script>
+</body>
+</html>`,documentation:"Creates a complete HTML page."},
+   {label:"!",detail:"HTML starter template",insertText:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>\${1:My Website}</title>
+</head>
+<body>
+  \${2}
+</body>
+</html>`},
+   {label:"linkcss",detail:"Connect CSS file",insertText:'<link rel="stylesheet" href="\${1:style.css}">'},
+   {label:"scriptjs",detail:"Connect JavaScript file",insertText:'<script src="\${1:script.js}"><\\/script>'},
+   {label:"div",detail:"Create a div",insertText:'<div class="\${1:container}">\\n  \${2}\\n</div>'},
+   {label:"section",detail:"Create a section",insertText:'<section class="\${1:section}">\\n  \${2}\\n</section>'},
+   {label:"navbar",detail:"Navigation bar",insertText:'<nav class="navbar">\\n  <a href="index.html" class="logo">\${1:BRAND}</a>\\n  <div class="nav-links">\\n    <a href="index.html">Home</a>\\n    <a href="about.html">About</a>\\n  </div>\\n</nav>'},
+   {label:"hero",detail:"Hero section",insertText:'<section class="hero">\\n  <h1>\${1:Welcome}</h1>\\n  <p>\${2:Your description goes here.}</p>\\n  <a class="btn" href="\${3:#}">\${4:Get started}</a>\\n</section>'},
+   {label:"card",detail:"Website card",insertText:'<article class="card">\\n  <img src="\${1:image.jpg}" alt="\${2:Description}">\\n  <h2>\${3:Card title}</h2>\\n  <p>\${4:Card description}</p>\\n</article>'},
+   {label:"img",detail:"Image element",insertText:'<img src="\${1:image.jpg}" alt="\${2:Image description}">'},
+   {label:"btn",detail:"Button",insertText:'<button class="\${1:btn}" type="button">\${2:Click me}</button>'},
+   {label:"ul",detail:"Unordered list",insertText:'<ul>\\n  <li>\${1:First item}</li>\\n  <li>\${2:Second item}</li>\\n  <li>\${3:Third item}</li>\\n</ul>'},
+   {label:"form",detail:"HTML form",insertText:'<form action="\${1:#}" method="post">\\n  <label for="name">Name</label>\\n  <input id="name" name="name" type="text" required>\\n  <button type="submit">Submit</button>\\n</form>'}
+  ],
+  css:[
+   {label:"flex",detail:"Flexbox layout",insertText:'display: flex;\\njustify-content: center;\\nalign-items: center;\\ngap: \${1:20px};'},
+   {label:"grid",detail:"CSS grid",insertText:'display: grid;\\ngrid-template-columns: repeat(\${1:3}, minmax(0, 1fr));\\ngap: \${2:20px};'},
+   {label:"center",detail:"Center an element",insertText:'display: flex;\\njustify-content: center;\\nalign-items: center;'},
+   {label:"glass",detail:"Glass effect",insertText:'background: rgba(255,255,255,.08);\\nbackdrop-filter: blur(15px);\\nborder: 1px solid rgba(255,255,255,.15);\\nborder-radius: 16px;'},
+   {label:"gradient",detail:"Gradient background",insertText:'background: linear-gradient(135deg, \${1:#00eaff}, \${2:#b44cff});'},
+   {label:"shadow",detail:"Soft shadow",insertText:'box-shadow: 0 10px 30px rgba(0,0,0,.2);'},
+   {label:"animate",detail:"CSS animation",insertText:'animation: \${1:fadeIn} \${2:1s} ease-in-out;\\n\\n@keyframes \${1:fadeIn} {\\n  from { opacity: 0; transform: translateY(15px); }\\n  to { opacity: 1; transform: translateY(0); }\\n}'},
+   {label:"responsive",detail:"Responsive media query",insertText:'@media (max-width: 768px) {\\n  \${1:.container} {\\n    \${2:grid-template-columns: 1fr;}\\n  }\\n}'},
+   {label:"reset",detail:"CSS reset",insertText:'* {\\n  margin: 0;\\n  padding: 0;\\n  box-sizing: border-box;\\n}'}
+  ],
+  javascript:[
+   {label:"log",detail:"Console log",insertText:'console.log(\${1:"Hello world"});'},
+   {label:"func",detail:"Function",insertText:'function \${1:myFunction}(\${2}) {\\n  \${3}\\n}'},
+   {label:"arrow",detail:"Arrow function",insertText:'const \${1:myFunction} = (\${2}) => {\\n  \${3}\\n};'},
+   {label:"query",detail:"Select HTML element",insertText:'document.querySelector("\${1:.element}")'},
+   {label:"click",detail:"Click event",insertText:'document.querySelector("\${1:button}").addEventListener("click", () => {\\n  \${2}\\n});'},
+   {label:"foreach",detail:"For each loop",insertText:'\${1:items}.forEach((item) => {\\n  \${2:console.log(item)};\\n});'},
+   {label:"async",detail:"Async function",insertText:'async function \${1:loadData}() {\\n  try {\\n    \${2}\\n  } catch (error) {\\n    console.error(error);\\n  }\\n}'},
+   {label:"timeout",detail:"Set timeout",insertText:'setTimeout(() => {\\n  \${1}\\n}, \${2:1000});'}
+  ]
+ };
+
+ for(const [lang,list] of Object.entries(snippets)){
+  monaco.languages.registerCompletionItemProvider(lang,{
+   provideCompletionItems(model,position){
+    const word=model.getWordUntilPosition(position);
+    const range={
+     startLineNumber:position.lineNumber,
+     endLineNumber:position.lineNumber,
+     startColumn:word.startColumn,
+     endColumn:word.endColumn
+    };
+    return {suggestions:list.map(s=>({
+     label:s.label,kind:monaco.languages.CompletionItemKind.Snippet,
+     detail:s.detail,documentation:s.documentation||s.detail,
+     insertText:s.insertText,
+     insertTextRules:monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+     range
+    }))};
+   }
+  });
+ }
+
+ /* HTML tag completion */
+ monaco.languages.registerCompletionItemProvider("html",{
+  triggerCharacters:["<"," "],
+  provideCompletionItems(model,pos){
+   const suggestions=["header","main","footer","section","article","div","span","nav","button","a","img","video","form","input","label","h1","h2","p","ul","li"].map(tag=>({
+    label:tag,kind:monaco.languages.CompletionItemKind.Keyword,
+    insertText:`<${tag}>$0</${tag}>`,
+    insertTextRules:monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet
+   }));
+   return {suggestions};
+  }
+ });
+
+ /* CSS property suggestions */
+ monaco.languages.registerCompletionItemProvider("css",{
+  triggerCharacters:[":"],
+  provideCompletionItems(){
+   return {suggestions:[
+    ["display","flex"],["display","grid"],["position","relative"],
+    ["position","absolute"],["justify-content","center"],
+    ["align-items","center"],["border-radius","12px"],
+    ["box-shadow","0 10px 30px rgba(0,0,0,.2)"],
+    ["transition","all .3s ease"],["background","linear-gradient(135deg, #00eaff, #b44cff)"],
+    ["width","100%"],["max-width","1200px"],["margin","0 auto"],
+    ["padding","20px"],["gap","20px"],["z-index","100"]
+   ].map(([label,value])=>({
+    label,kind:monaco.languages.CompletionItemKind.Property,
+    insertText:value,detail:"SHRAX CSS helper"
+   }))};
+  }
+ });
+}
+
+/* SIMPLE EMMET-STYLE ABBREVIATIONS */
+function expandAbbreviation(text){
+ const templates={
+  "!":`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Website</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <script src="script.js"><\\/script>
+</body>
+</html>`,
+  "html:5":`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Website</title>
+</head>
+<body>
+  
+</body>
+</html>`,
+  "ul>li*3":`<ul>
+  <li>Item 1</li>
+  <li>Item 2</li>
+  <li>Item 3</li>
+</ul>`,
+  "ol>li*3":`<ol>
+  <li>Item 1</li>
+  <li>Item 2</li>
+  <li>Item 3</li>
+</ol>`,
+  "div.container":`<div class="container">
+  
+</div>`,
+  "div.card":`<div class="card">
+  
+</div>`,
+  "section.hero":`<section class="hero">
+  <h1>Welcome</h1>
+  <p>Your text goes here.</p>
+</section>`,
+  "nav.navbar":`<nav class="navbar">
+  <a href="index.html" class="logo">BRAND</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+  </div>
+</nav>`
+ };
+ return templates[text.trim()]||null;
+}
+
+function expandCurrentLine(){
+ if(!editor||languageFor(activePath||"")!=="html")return;
+ const model=editor.getModel();
+ const pos=editor.getPosition();
+ const line=model.getLineContent(pos.lineNumber);
+ const abbreviation=line.trim();
+ const expanded=expandAbbreviation(abbreviation);
+ if(!expanded)return;
+ const start=line.indexOf(abbreviation);
+ editor.executeEdits("shrax-emmet", [{
+  range:new monaco.Range(pos.lineNumber,start+1,pos.lineNumber,line.length+1),
+  text:expanded
+ }]);
+ editor.focus();
+}
+
+/* TERMINAL */
+function terminalMessage(message,type="normal"){
+ const out=$("terminalOutput");if(!out)return;
+ const line=document.createElement("div");
+ line.textContent=message;
+ if(type==="success")line.style.color="var(--green)";
+ if(type==="error")line.style.color="#ff5577";
+ if(type==="info")line.style.color="var(--cyan)";
+ if(type==="warning")line.style.color="var(--yellow)";
+ out.appendChild(line);
+ $("bottomContent").scrollTop=$("bottomContent").scrollHeight;
+}
+function terminalPrompt(command){
+ const line=document.createElement("div");line.style.marginTop="5px";
+ const a=document.createElement("span");a.style.color="var(--green)";a.textContent="shrax@studio:~$ ";
+ const b=document.createElement("span");b.textContent=command;
+ line.append(a,b);$("terminalOutput").appendChild(line);
+}
+function terminalHelp(){
+ terminalMessage("AVAILABLE COMMANDS","info");
+ [
+  "help          Show commands","ls            List project files",
+  "tree          Show project structure","pwd           Show project path",
+  "cat FILE      Read a text file","open FILE     Open a file in editor",
+  "run           Open live preview","clear         Clear terminal",
+  "echo TEXT     Print text","date          Show date and time",
+  "zip           Export project ZIP","save          Save current file"
+ ].forEach(x=>terminalMessage(x));
+ terminalMessage("This is the in-browser project terminal.","warning");
+}
+function listFiles(){
+ if(!rootHandle)return terminalMessage("No project opened.","error");
+ [...folders.keys()].sort().forEach(p=>terminalMessage("📁 "+p));
+ [...files.keys()].sort().forEach(p=>terminalMessage("   "+p));
+ terminalMessage(files.size+" file(s), "+folders.size+" folder(s).","success");
+}
+function printTree(){
+ if(!rootHandle)return terminalMessage("No project opened.","error");
+ terminalMessage(rootHandle.name+"/","info");
+ [...folders.keys(),...files.keys()].sort().forEach(path=>{
+  terminalMessage("  ".repeat(path.split("/").length-1)+"└── "+baseName(path));
+ });
+}
+async function terminalCat(path){
+ path=normalPath(path);const item=files.get(path);
+ if(!item)return terminalMessage("File not found: "+path,"error");
+ try{
+  const text=item.content!==null?item.content:await (await item.handle.getFile()).text();
+  item.content=text;terminalMessage(text||"(empty file)");
+ }catch(e){terminalMessage(e.message,"error");}
+}
+async function runTerminalCommand(raw){
+ const cmd=raw.trim();if(!cmd)return;
+ terminalPrompt(cmd);terminalHistory.push(cmd);historyIndex=terminalHistory.length;
+ const space=cmd.indexOf(" ");
+ const name=(space<0?cmd:cmd.slice(0,space)).toLowerCase();
+ const args=space<0?"":cmd.slice(space+1).trim();
+ switch(name){
+  case "help":terminalHelp();break;
+  case "ls":listFiles();break;
+  case "tree":printTree();break;
+  case "pwd":terminalMessage(rootHandle?"/projects/"+rootHandle.name:"/projects","info");break;
+  case "cat":args?await terminalCat(args):terminalMessage("Usage: cat FILE","warning");break;
+  case "open":
+   if(files.has(normalPath(args))){await openFile(normalPath(args));terminalMessage("Opened "+args,"success");}
+   else terminalMessage("File not found: "+args,"error");
+   break;
+  case "run":await buildPreview();break;
+  case "clear":$("terminalOutput").innerHTML="";break;
+  case "echo":terminalMessage(args);break;
+  case "date":terminalMessage(new Date().toString(),"info");break;
+  case "zip":await exportZIP();break;
+  case "save":await saveFile();break;
+  default:
+   terminalMessage("Command not found: "+name,"error");
+   terminalMessage("Type help to see available commands.","warning");
+ }
+}
+function terminalKey(e){
+ if(e.key==="Enter"){
+  const v=$("terminalInput").value;$("terminalInput").value="";
+  runTerminalCommand(v);
+ }
+ if(e.key==="ArrowUp"){
+  e.preventDefault();
+  if(historyIndex>0){historyIndex--;$("terminalInput").value=terminalHistory[historyIndex];}
+ }
+ if(e.key==="ArrowDown"){
+  e.preventDefault();
+  if(historyIndex<terminalHistory.length-1){historyIndex++;$("terminalInput").value=terminalHistory[historyIndex];}
+  else{historyIndex=terminalHistory.length;$("terminalInput").value="";}
+ }
+}
+$("terminalInput").addEventListener("keydown",terminalKey);
+function focusTerminal(){
+ $("bottomPanel").style.display="flex";setPanel("terminal");$("terminalInput")?.focus();
+}
+function setPanel(name){
+ document.querySelectorAll(".bottom-head button[data-panel]").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));
+ const c=$("bottomContent");
+ if(name==="terminal"){
+  c.innerHTML=`<div id="terminalOutput" class="terminal-output">
+   <div style="color:var(--cyan)">SHRAX CODE STUDIO PRO terminal.</div>
+   <div>Type help to see commands.</div>
+  </div>
+  <div class="terminal-row"><span class="terminal-prompt">shrax@studio:~$</span><input class="terminal-input" id="terminalInput" autocomplete="off" placeholder="Enter a command..."></div>`;
+  $("terminalInput").addEventListener("keydown",terminalKey);
+ }else{
+  c.innerHTML="";
+  terminalMessage(name==="debug"?"DEBUG CONSOLE":"PROBLEMS","info");
+  terminalMessage(name==="debug"?"Preview and debug messages appear here.":"No project-wide problem scanner is connected.");
+ }
+}
+document.querySelectorAll(".bottom-head button[data-panel]").forEach(b=>b.onclick=()=>setPanel(b.dataset.panel));
+
+/* PREVIEW: LOCAL HTML, CSS, JS AND IMAGE LINKS */
+function mimeType(path){
+ const ext=extension(path);
+ return ({
+  html:"text/html",css:"text/css",js:"text/javascript",json:"application/json",
+  svg:"image/svg+xml",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",
+  gif:"image/gif",webp:"image/webp",ico:"image/x-icon",mp4:"video/mp4",
+  webm:"video/webm",mp3:"audio/mpeg",woff:"font/woff",woff2:"font/woff2",
+  ttf:"font/ttf",txt:"text/plain",pdf:"application/pdf"
+ })[ext]||"application/octet-stream";
+}
+function resolveAsset(src,fromPath,map){
+ src=src.trim();
+ if(!src||/^(https?:|data:|blob:|\/\/|#|mailto:|tel:|javascript:)/i.test(src))return src;
+ const clean=src.split(/[?#]/)[0];
+ const path=clean.startsWith("/")?normalPath(clean.slice(1)):normalPath(parentPath(fromPath)+"/"+clean);
+ return map.get(path)||src;
+}
+async function buildPreview(){
+ if(!rootHandle)return toast("Open a project folder first.");
+ if(activePath&&editor&&files.has(activePath))files.get(activePath).content=editor.getValue();
+ const htmlPath=files.has("index.html")?"index.html":[...files.keys()].find(p=>extension(p)==="html");
+ if(!htmlPath)return toast("Your project needs an HTML file.");
+ previewURLs.forEach(URL.revokeObjectURL);previewURLs=[];
+ const contents=new Map(),urlMap=new Map();
+ for(const [path,item] of files){
+  try{
+   const content=path===activePath&&editor?editor.getValue():
+    item.content!==null?item.content:await (await item.handle.getFile()).text();
+   contents.set(path,content);
+  }catch(e){console.warn("Could not read",path,e);}
+ }
+ for(const [path,content] of contents){
+  if(extension(path)==="css")continue;
+  const url=URL.createObjectURL(new Blob([content],{type:mimeType(path)}));
+  urlMap.set(path,url);previewURLs.push(url);
+ }
+ for(const [path,content] of contents){
+  if(extension(path)!=="css")continue;
+  const css=content.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi,(all,q,src)=>`url("${resolveAsset(src,path,urlMap)}")`);
+  const url=URL.createObjectURL(new Blob([css],{type:"text/css"}));
+  urlMap.set(path,url);previewURLs.push(url);
+ }
+ let html=contents.get(htmlPath)||"";
+ html=html.replace(/\b(src|href|poster|data-src)\s*=\s*(["'])(.*?)\2/gi,
+  (all,attr,q,src)=>`${attr}=${q}${resolveAsset(src,htmlPath,urlMap)}${q}`);
+ html=html.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi,(all,q,src)=>`url("${resolveAsset(src,htmlPath,urlMap)}")`);
+ $("previewFrame").srcdoc=html;
+ $("previewAddress").value="Project / "+htmlPath;
+ $("editorArea").style.display="none";$("previewArea").style.display="flex";
+ toast("Live Preview loaded.");
+}
+
+/* ZIP EXPORT */
+async function exportZIP(){
+ if(!rootHandle)return toast("Open a folder first.");
+ if(!window.JSZip)return toast("ZIP library could not load.");
+ const zip=new JSZip();
+ for(const [path,item] of files){
+  try{
+   const content=path===activePath&&editor?editor.getValue():
+    item.content!==null?item.content:await (await item.handle.getFile()).arrayBuffer();
+   zip.file(path,content);
+  }catch(e){console.warn("Skipped",path,e);}
+ }
+ try{
+  const blob=await zip.generateAsync({type:"blob"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=(rootHandle.name||"project")+".zip";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast("Project ZIP exported.");
+ }catch(e){toast("ZIP export failed: "+e.message);}
+}
+
+/* SEARCH */
+function openSearch(replace=false){
+ showModal(replace?"Find and replace":"Find in project",`
+  <p>${replace?"Replace text in the active file.":"Search through project files."}</p>
+  <input id="searchInput" placeholder="Search text">
+  ${replace?'<input id="replaceInput" placeholder="Replace with">':""}
+  <div class="modal-actions">
+   <button class="secondary-btn" onclick="closeModal()">Close</button>
+   <button class="primary-btn" id="runSearch">Search</button>
+  </div>
+  <div id="searchOutput" class="modal-list" style="margin-top:12px"></div>`);
+ $("runSearch").onclick=async()=>{
+  const q=$("searchInput").value;if(!q)return;
+  if(replace){
+   if(!activePath||!editor)return toast("Open a file first.");
+   const value=editor.getValue(),count=value.split(q).length-1;
+   if(!count)return toast("No matches.");
+   editor.setValue(value.split(q).join($("replaceInput").value));
+   toast("Replaced "+count+" occurrence(s).");return;
+  }
+  const out=$("searchOutput");out.innerHTML="";let count=0;
+  for(const [path,item] of files){
+   let content=item.content;
+   if(content===null){try{content=await (await item.handle.getFile()).text();}catch{continue;}}
+   content.split("\n").forEach((line,i)=>{
+    if(line.toLowerCase().includes(q.toLowerCase())){
+     count++;const b=document.createElement("button");
+     b.textContent=path+" : "+(i+1)+" — "+line.trim().slice(0,100);
+     b.onclick=()=>{closeModal();openFile(path).then(()=>editor.revealLineInCenter(i+1));};
+     out.appendChild(b);
+    }
+   });
+  }
+  if(!count)out.textContent="No results found.";
+ };
+}
+
+/* QUICK OPEN */
+function quickOpen(){
+ if(!files.size)return toast("No files found.");
+ showModal("Quick open",`<input id="quickInput" placeholder="Type a filename..."><div class="modal-list" id="quickResults"></div>`);
+ const input=$("quickInput"),out=$("quickResults");
+ function update(){
+  out.innerHTML="";
+  [...files.keys()].filter(p=>p.toLowerCase().includes(input.value.toLowerCase())).slice(0,50).forEach(path=>{
+   const b=document.createElement("button");b.textContent=path;
+   b.onclick=()=>{closeModal();openFile(path);};out.appendChild(b);
+  });
+ }
+ input.oninput=update;update();input.focus();
+}
+
+/* COMMAND PALETTE */
+function commandPalette(){
+ const commands=[
+  ["Open project folder",chooseFolder],["Save file",saveFile],
+  ["Create new file",createFile],["Create new folder",createFolder],
+  ["Quick open file",quickOpen],["Find in project",()=>openSearch(false)],
+  ["Replace text",()=>openSearch(true)],["Live preview",buildPreview],
+  ["Focus terminal",focusTerminal],["Export ZIP",exportZIP],
+  ["Keyboard shortcuts",showShortcuts]
+ ];
+ showModal("Command palette",`<input id="commandInput" placeholder="Search commands..."><div id="commandResults" class="modal-list"></div>`);
+ const input=$("commandInput"),out=$("commandResults");
+ function update(){
+  out.innerHTML="";
+  commands.filter(c=>c[0].toLowerCase().includes(input.value.toLowerCase())).forEach(([name,fn])=>{
+   const b=document.createElement("button");b.textContent="› "+name;
+   b.onclick=()=>{closeModal();fn();};out.appendChild(b);
+  });
+ }
+ input.oninput=update;update();input.focus();
+}
+
+/* SHORTCUTS */
+function showShortcuts(){
+ const items=[
+  ["Save","Ctrl + S"],["Quick open","Ctrl + P"],
+  ["Command palette","Ctrl + Shift + P"],["Find","Ctrl + F"],
+  ["Find in project","Ctrl + Shift + F"],["Replace","Ctrl + H"],
+  ["New file","Ctrl + N"],["Close tab","Ctrl + W"],
+  ["Next tab","Ctrl + Tab"],["Toggle sidebar","Ctrl + B"],
+  ["Toggle terminal","Ctrl + J"],["Focus terminal","Ctrl + `"],
+  ["Preview","F5"],["Save and preview","Ctrl + F5"],
+  ["Format code","Shift + Alt + F"],["Go to line","Ctrl + G"],
+  ["Undo","Ctrl + Z"],["Redo","Ctrl + Y"],
+  ["Comment line","Ctrl + /"]
+ ];
+ showModal("Keyboard shortcuts",items.map(([a,b])=>`<div class="shortcut-row"><span>${a}</span><kbd>${b}</kbd></div>`).join("")+
+ `<div class="modal-actions"><button class="primary-btn" onclick="closeModal()">Close</button></div>`);
+}
+
+/* MODALS */
+function showModal(title,content){
+ $("modalContent").innerHTML=`<h3>${escapeHTML(title)}</h3>${content}`;
+ $("overlay").style.display="flex";
+}
+function closeModal(){$("overlay").style.display="none";}
+$("overlay").onclick=e=>{if(e.target===$("overlay"))closeModal();};
+
+/* GITHUB */
+function githubHelp(){
+ showModal("GitHub repository",`
+  <p>Enter the URL of your repository.</p>
+  <input id="githubURL" placeholder="https://github.com/username/repository">
+  <div class="modal-actions">
+   <button class="secondary-btn" onclick="closeModal()">Cancel</button>
+   <button class="primary-btn" id="openGithub">Open GitHub</button>
+  </div>`);
+ $("openGithub").onclick=()=>{
+  const url=$("githubURL").value.trim();
+  if(!/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(url))return toast("Enter a valid repository URL.");
+  closeModal();window.open(url,"_blank","noopener,noreferrer");
+ };
+}
+
+/* ACTIVITY BAR */
+function activateActivity(id,title){
+ document.querySelectorAll(".activity button").forEach(b=>b.classList.remove("active"));
+ $(id).classList.add("active");$("sideTitle").textContent=title;
+}
+$("explorerActivity").onclick=()=>{activateActivity("explorerActivity","EXPLORER");$("sidebar").classList.remove("hidden");renderTree();};
+$("searchActivity").onclick=()=>{activateActivity("searchActivity","SEARCH");openSearch();};
+$("assetsActivity").onclick=()=>{
+ activateActivity("assetsActivity","ASSETS");
+ const list=[...files.keys()].filter(p=>/\.(png|jpe?g|gif|webp|svg|ico|mp4|webm|mp3)$/i.test(p));
+ showModal("Project assets",`<p>${list.length} asset file(s) found.</p><div id="assetList" class="modal-list"></div>`);
+ list.forEach(path=>{
+  const b=document.createElement("button");b.textContent=path;
+  b.onclick=()=>{closeModal();openFile(path);};$("assetList").appendChild(b);
+ });
+ if(!list.length)$("assetList").textContent="No image, video or audio assets found.";
+};
+$("debugActivity").onclick=()=>{activateActivity("debugActivity","DEBUG");$("bottomPanel").style.display="flex";setPanel("debug");};
+$("settingsActivity").onclick=showShortcuts;
+
+/* BUTTONS */
+$("chooseFolderBtn").onclick=chooseFolder;
+$("openFolderBtn").onclick=chooseFolder;
+$("newFileBtn").onclick=createFile;
+$("treeNewFile").onclick=createFile;
+$("newFolderBtn").onclick=createFolder;
+$("treeNewFolder").onclick=createFolder;
+$("searchBtn").onclick=()=>openSearch(false);
+$("replaceBtn").onclick=()=>openSearch(true);
+$("zipBtn").onclick=exportZIP;
+$("previewBtn").onclick=buildPreview;
+$("reloadPreview").onclick=buildPreview;
+$("closePreview").onclick=()=>{$("previewArea").style.display="none";$("editorArea").style.display="block";};
+$("terminalBtn").onclick=focusTerminal;
+$("shortcutsBtn").onclick=showShortcuts;
+$("githubBtn").onclick=githubHelp;
+$("hideBottom").onclick=()=>{$("bottomPanel").style.display=$("bottomPanel").style.display==="none"?"flex":"none";};
+$("refreshTree").onclick=async()=>{
+ if(!rootHandle)return;
+ files.clear();folders.clear();await scanDirectory(rootHandle,"");renderTree();toast("Explorer refreshed.");
+};
+
+/* RESIZE TERMINAL */
+let resizing=false,startY=0,startHeight=0;
+$("resizeHandle").onmousedown=e=>{
+ resizing=true;startY=e.clientY;startHeight=$("bottomPanel").offsetHeight;
+ document.body.style.cursor="ns-resize";
+};
+document.onmousemove=e=>{
+ if(!resizing)return;
+ $("bottomPanel").style.height=Math.max(100,Math.min(innerHeight*.6,startHeight+startY-e.clientY))+"px";
+};
+document.onmouseup=()=>{resizing=false;document.body.style.cursor="";};
+
+/* GLOBAL SHORTCUTS */
+document.addEventListener("keydown",async e=>{
+ const key=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
+ if(e.key==="Escape"){closeModal();$("contextMenu").style.display="none";return;}
+ if(ctrl&&e.shiftKey&&key==="p"){e.preventDefault();commandPalette();return;}
+ if(ctrl&&e.shiftKey&&key==="f"){e.preventDefault();openSearch(false);return;}
+ if(ctrl&&key==="s"){e.preventDefault();await saveFile();return;}
+ if(ctrl&&key==="p"){e.preventDefault();quickOpen();return;}
+ if(ctrl&&key==="f"){e.preventDefault();editor?.getAction("actions.find")?.run();return;}
+ if(ctrl&&key==="h"){e.preventDefault();openSearch(true);return;}
+ if(ctrl&&key==="n"){e.preventDefault();createFile();return;}
+ if(ctrl&&key==="w"){e.preventDefault();if(activePath)closeTab(activePath);return;}
+ if(ctrl&&key==="b"){e.preventDefault();$("sidebar").classList.toggle("hidden");return;}
+ if(ctrl&&key==="j"){e.preventDefault();$("bottomPanel").style.display=$("bottomPanel").style.display==="none"?"flex":"none";return;}
+ if(ctrl&&key==="`"){e.preventDefault();focusTerminal();return;}
+ if(e.key==="F5"){e.preventDefault();buildPreview();return;}
+ if(ctrl&&e.key==="F5"){e.preventDefault();await saveFile();buildPreview();return;}
+ if(ctrl&&e.key==="Tab"){
+  e.preventDefault();
+  if(openTabs.length>1)openFile(openTabs[(openTabs.indexOf(activePath)+1)%openTabs.length]);
+ }
+});
+
+/* STARTUP */
+initializeEditor();
+</script>
+</body>
+</html>
